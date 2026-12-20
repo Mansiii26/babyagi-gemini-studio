@@ -1,5 +1,8 @@
 # BabyAGI-asi Autonomous Studio (Gemini Powered)
 
+**Live Public Demo:** [https://babyagi-gemini-studio.onrender.com](https://babyagi-gemini-studio.onrender.com)
+
+
 An end-to-end **multi-agent autonomous AI web application** built with **Python, Google Gemini API, FastAPI, Server-Sent Events (SSE), and Docker**.
 
 Unlike passive chatbots that only output text, **BabyAGI-asi Autonomous Studio** takes a high-level user objective, decomposes it into a dynamic task queue, writes and executes real Python scripts, self-heals runtime errors, and delivers downloadable output files (`.csv`, `.txt`, `.json`) through a live browser dashboard.
