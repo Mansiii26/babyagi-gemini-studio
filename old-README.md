@@ -4,7 +4,7 @@
 
 
 # Objective
-This Python script is an example of a LLM-powered autonomous agent. The system uses OpenAI API to create and execute tasks.
+This Python script is an example of a LLM-powered autonomous agent. The system uses the Google Gemini API to create and execute tasks.
 The core idea of the project is to provide the assistant with the tools it needs to do any task - if it's smart enough. 
 It can arbitrarily execute code and control its own flow and memory, for a sufficiently intelligent agent, either by pre-training, fine-tuning or prompt-optimization, this should be enough (if it is possible at all).
 
@@ -26,7 +26,7 @@ The execution_agent one-shot example is dynamically chosen according to the cont
 
 For example BASI can access and post a tweet in the account that is open in the browser thanks to a one-shot that teaches it to post on twitter using the tab key.
 
-Currently, I use gpt.3-5 to choose the one-shot from the execution_agent, but maybe in the future I'll use vector search for that.
+Currently, I use Gemini to choose the one-shot from the execution_agent, but maybe in the future I'll use vector search for that.
 
 # BASI tools
 
@@ -35,7 +35,7 @@ To enable/disable execution_agent tools change the js object at ``tools/config.j
 
 execution_agent tools:
 
-- openai_call
+- gemini_call
 - memory_agent (to retrieve and/or save information), disabled by default
 - execution_agent (it can call itself)
 - count_tokens
@@ -43,8 +43,8 @@ execution_agent tools:
 - get_serp_query, disabled by default
 
 memory_agent tools:
-- openai_call
-- get_ada_embedding
+- gemini_call
+- get_gemini_embedding
 - append_to_index
 - search_in_index
 - create_new_index (hardcoded disabled)
@@ -55,16 +55,26 @@ Execution_agent and memory_agent perform actions by running arbitrary Python cod
 # How to Use<a name="how-to-use"></a>
 To use the script, you will need to follow these steps:
 
-1. Install the required packages: `pip install -r requirements.txt`
-2. Copy the .env.example file to .env: `cp .env.example .env`. This is where you will set the following variables.
-3. Set your OpenAI key and model in the OPENAI_API_KEY, OPENAPI_API_MODEL variables.
-4. Set your OpenA in the OPENAI_API_KEY, OPENAPI_API_MODEL variables.
-6. Set the objective of the task management system in the OBJECTIVE variable. Alternatively you can pass it to the script as a quote argument.
+1. In PowerShell, create and activate a virtual environment, then install the packages:
 ```
-python src/main.py ["<objective>"]
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
-8. Set the task_list of the system in the TASK_LIST variable.
-9. Run the script.
+2. Copy `.env.example` to `.env` with `Copy-Item .env.example .env` (skip this if `.env` already exists).
+3. Create a Gemini API key in Google AI Studio and put it in `GEMINI_API_KEY` in `.env`. Never commit or share the key.
+4. Optionally set `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`) and the embedding settings shown in `.env.example`.
+5. Set the objective in `OBJECTIVE` and tasks in `TASKS_LIST`. Alternatively, pass the objective as an argument:
+```
+python src\main.py "<objective>"
+```
+6. From the project root, configure the import paths and run from `src` (the agent reads its memory files relative to this directory):
+```
+$root = (Get-Location).Path
+$env:PYTHONPATH = "$root;$root\src"
+Set-Location .\src
+python main.py
+```
 
 # Examples
 ```
@@ -91,7 +101,9 @@ docker-compose run basi
 
 # Warning<a name="continous-script-warning"></a>
 This script is designed to run indefinitely until the task list is empty. So it can be in an endless loop, depending on the objective and first task.
-This script consumes a lot more tokens than the original babyagi, so using GPT-4 can quickly get expensive. I haven't tested it yet.
+This script consumes a lot more tokens than the original babyagi. Review Gemini API pricing and usage limits before running it.
+
+If you use Pinecone, Gemini embeddings use a different vector space than OpenAI embeddings. Create a new Pinecone index with the configured `GEMINI_EMBEDDING_DIMENSION` and re-embed your records; do not mix old OpenAI vectors with Gemini vectors.
 
 I recommend using this script in a virtual machine and always making a backup if changing something. BabyAGI can run commands and python code on your computer. The results are almost always unexpected.
 

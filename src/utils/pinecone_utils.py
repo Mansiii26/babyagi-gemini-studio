@@ -1,5 +1,6 @@
-import pinecone, openai
+import pinecone
 from src import consts
+from src.common_utils import get_client
 
 
 def pinecone_init(agent):
@@ -7,7 +8,7 @@ def pinecone_init(agent):
 
     # Create Pinecone index
     table_name = consts.PINECONE_TABLE_NAME
-    dimension = 1536
+    dimension = consts.GEMINI_EMBEDDING_DIMENSION
     metric = "cosine"
     pod_type = "p1"
     if table_name not in pinecone.list_indexes():
@@ -28,10 +29,16 @@ def search_in_index(agent, index_name, query, top_k=1000):
 
 
 # Get embedding for the text
-def get_ada_embedding(text):
+def get_gemini_embedding(text):
     text = text.replace("\n", " ")
-    vector = openai.Embedding.create(input=[text], model="text-embedding-ada-002")["data"][0]["embedding"]
-    return vector
+    response = get_client().models.embed_content(
+        model=consts.GEMINI_EMBEDDING_MODEL,
+        contents=text,
+        config={"output_dimensionality": consts.GEMINI_EMBEDDING_DIMENSION},
+    )
+    if not response.embeddings or not response.embeddings[0].values:
+        raise RuntimeError("Gemini returned no embedding for the text.")
+    return response.embeddings[0].values
 
 
 def append_to_index(agent, content, index_name):

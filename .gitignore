@@ -1,6 +1,11 @@
 .env
 .idea
-__pycache__
+yvenv/
+venv/
+__pycache__/
+*.pyc
 src/memories/private-one-shots.json
 src/outputs/
 src/tmp_agent.json
+src/*.csv
+src/*.txt

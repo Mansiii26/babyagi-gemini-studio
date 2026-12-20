@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BabyAGI-asi | Gemini Autonomous Studio &amp; Dataset Generator</title>
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #111827;
+      --bg-input: #0b1120;
+      --border: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #6366f1;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg-main) 45%);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 1220px; margin: 0 auto; padding: 26px 20px; }
+
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .badge {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em; padding: 4px 10px;
+      border-radius: 999px; background: rgba(16, 185, 129, 0.14); color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .badge-purple {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.05em; padding: 4px 10px;
+      border-radius: 999px; background: rgba(99, 102, 241, 0.16); color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    h1 {
+      font-size: 26px; font-weight: 800;
+      background: linear-gradient(90deg, #818cf8, #38bdf8, #34d399);
+      background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .subtitle { color: var(--text-secondary); font-size: 13.5px; margin-top: 3px; }
+
+    .status-pill {
+      background: var(--bg-card); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    }
+
+    .arch-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 900px) { .arch-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .arch-strip { grid-template-columns: 1fr; } }
+
+    .arch-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .arch-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #a5b4fc;
+      margin-bottom: 3px;
+    }
+    .arch-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    details.guide-box {
+      background: rgba(17, 24, 39, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+    details.guide-box summary {
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(30, 41, 59, 0.5);
+    }
+    details.guide-box summary::-webkit-details-marker { display: none; }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      padding: 16px 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    @media (max-width: 768px) { .guide-grid { grid-template-columns: 1fr; } }
+
+    .guide-col h4 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .guide-col ul {
+      padding-left: 18px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .grid { display: grid; grid-template-columns: 390px 1fr; gap: 24px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: rgba(17, 24, 39, 0.88); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .card h2 { font-size: 17px; font-weight: 700; margin-bottom: 16px; color: #fff; }
+
+    .field { margin-bottom: 16px; }
+    label {
+      display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 6px;
+    }
+
+    textarea, input, select {
+      width: 100%; background: var(--bg-input); border: 1px solid #334155;
+      border-radius: 10px; padding: 11px 12px; color: var(--text-primary);
+      font-size: 13px; font-family: inherit; outline: none;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .preset-btn {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      border-radius: 8px; padding: 5px 9px; font-size: 11px; cursor: pointer;
+    }
+    .preset-btn:hover { background: #334155; color: #fff; border-color: #6366f1; }
+
+    .launch-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #3b82f6);
+      color: white; font-size: 14px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+    }
+    .launch-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .section-box { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+    .queue-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .queue-item {
+      background: var(--bg-input); border: 1px solid var(--border);
+      padding: 9px 12px; border-radius: 9px; font-size: 12px; color: #cbd5e1;
+    }
+    .queue-item.active {
+      border-color: rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.1);
+      color: #7dd3fc; font-weight: 600;
+    }
+
+    .file-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7; padding: 6px 12px; border-radius: 8px; font-size: 12px;
+      font-weight: 600; text-decoration: none; margin: 4px 6px 0 0;
+    }
+    .file-pill:hover { background: rgba(16, 185, 129, 0.25); }
+
+    .console-card { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .console-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 20px; background: #0f172a; border-bottom: 1px solid var(--border);
+    }
+    .clear-btn {
+      background: transparent; border: 1px solid #334155; color: var(--text-secondary);
+      padding: 5px 10px; border-radius: 7px; font-size: 12px; cursor: pointer;
+    }
+    .clear-btn:hover { color: #fff; border-color: #64748b; }
+
+    #consoleOutput {
+      padding: 20px; height: 620px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px; font-size: 13px;
+    }
+
+    .msg-status {
+      padding: 12px 14px; border-radius: 10px; background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35); color: #c7d2fe; font-weight: 600;
+    }
+    .msg-step {
+      padding: 10px 14px; border-radius: 10px; background: rgba(56, 189, 248, 0.12);
+      border-left: 4px solid var(--sky); color: #7dd3fc; font-weight: 700;
+    }
+    .msg-log {
+      background: #0b1120; border: 1px solid #1e293b; padding: 12px 14px;
+      border-radius: 10px; font-family: "Fira Code", Consolas, monospace;
+      font-size: 12px; white-space: pre-wrap; color: #cbd5e1; overflow-x: auto;
+    }
+    .msg-done {
+      padding: 12px 14px; border-radius: 10px; background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35); color: #6ee7b7; white-space: pre-wrap;
+    }
+    .msg-error {
+      padding: 12px 14px; border-radius: 10px; background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="badges">
+          <span class="badge">GEMINI POWERED</span>
+          <span class="badge-purple">SYNTHETIC DATASET &amp; TASK ENGINE</span>
+        </div>
+        <h1>BabyAGI-asi Autonomous Studio</h1>
+        <p class="subtitle">Autonomous multi-agent system that generates custom ML datasets, runs benchmarks, executes Python workflows, and self-heals errors.</p>
+      </div>
+      <div class="status-pill" id="statusBadge">Status: <span style="color:#10b981;">Idle &amp; Ready</span></div>
+    </header>
+
+    <div class="arch-strip">
+      <div class="arch-card">
+        <div class="arch-title">1. ExecutionAgent</div>
+        <div class="arch-desc">Plans steps and writes executable Python scripts to build datasets, reports, or simulations.</div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-title">2. ChangePropagationAgent</div>
+        <div class="arch-desc">Verifies state changes and generated files after each step and guides next actions.</div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-title">3. FixAgent (Self-Healing)</div>
+        <div class="arch-desc">Automatically catches runtime tracebacks and rewrites broken code without user intervention.</div>
+      </div>
+      <div class="arch-card">
+        <div class="arch-title">4. MemoryAgent</div>
+        <div class="arch-desc">Matches few-shot patterns and preserves working context across multi-step loops.</div>
+      </div>
+    </div>
+
+    <details class="guide-box" open>
+      <summary>
+        
+    <div class="grid">
+      <div class="card">
+        <h2>Mission Control</h2>
+
+        <div class="field">
+          <label>Primary Objective</label>
+          <textarea id="objective" rows="3">Generate a synthetic ML dataset named customer_churn.csv with 100 rows containing CustomerID, Age, MonthlyCharges, TenureMonths, SupportCalls, and Churn (0 or 1) with realistic correlations</textarea>
+          <div class="presets">
+            <button type="button" class="preset-btn" onclick="setPreset('Generate a synthetic ML dataset named customer_churn.csv with 100 rows containing CustomerID, Age, MonthlyCharges, TenureMonths, SupportCalls, and Churn (0 or 1) with realistic correlations')">ML Churn Dataset (.csv)</button>
+            <button type="button" class="preset-btn" onclick="setPreset('Create a synthetic JSON dataset named fraud_transactions.json with 50 banking transactions including TransactionID, Amount, Location, DeviceType, and IsFraud (0 or 1)')">Fraud Data (.json)</button>
+            <button type="button" class="preset-btn" onclick="setPreset('Benchmark bubble sort vs quick sort on 1000 random numbers in Python and save execution timing results to benchmark.txt')">Algorithm Benchmark</button>
+            <button type="button" class="preset-btn" onclick="setPreset('Calculate compound interest growth for 100000 INR over 10 years at 8%, 10%, and 12% and save a formatted table to finance_report.txt')">Finance Simulation</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>First Task (Optional)</label>
+          <input id="initialTask" type="text" placeholder="Leave blank to auto-plan first step" />
+        </div>
+
+        <div class="row-2 field">
+          <div>
+            <label>Max Loop Steps</label>
+            <select id="maxSteps">
+              <option value="1">1 Step (Fast)</option>
+              <option value="2" selected>2 Steps (Recommended)</option>
+              <option value="3">3 Steps</option>
+              <option value="5">5 Steps</option>
+            </select>
+          </div>
+          <div>
+            <label>Gemini API Key</label>
+            <input id="apiKey" type="password" placeholder="{{ 'Using Server Secret' if has_server_key else 'Paste AIza... key' }}" />
+          </div>
+        </div>
+
+        <button type="button" id="runBtn" class="launch-btn" onclick="startAgent()">Launch Autonomous Agent</button>
+
+        <div class="section-box">
+          <label>Active Task Queue</label>
+          <ul id="taskQueue" class="queue-list">
+            <li class="queue-item" style="color:#64748b;">Waiting for mission start...</li>
+          </ul>
+        </div>
+
+        <div class="section-box">
+          <label>Generated Output Files</label>
+          <div id="filesList" style="font-size:12px; color:#64748b;">No files generated yet.</div>
+        </div>
+      </div>
+
+      <div class="card console-card">
+        <div class="console-header">
+          <span style="font-size:14px; font-weight:700; color:#e2e8f0;">Live Agent Execution Stream</span>
+          <button type="button" class="clear-btn" onclick="clearLogs()">Clear Console</button>
+        </div>
+        <div id="consoleOutput">
+          <div style="color:#64748b;">Select a synthetic dataset or benchmark preset on the left, or enter your own objective, then click <strong>Launch Autonomous Agent</strong>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setPreset(text) {
+      document.getElementById('objective').value = text;
+    }
+
+    function appendLog(className, text) {
+      const box = document.getElementById('consoleOutput');
+      const div = document.createElement('div');
+      div.className = className;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearLogs() {
+      document.getElementById('consoleOutput').innerHTML = '';
+    }
+
+    function renderFiles(files) {
+      const container = document.getElementById('filesList');
+      if (!files || files.length === 0) return;
+      container.innerHTML = files.map(function(f) {
+        return '<a class="file-pill" href="/api/files/' + encodeURIComponent(f) + '" download>⬇ ' + f + '</a>';
+      }).join('');
+    }
+
+    async function startAgent() {
+      const objective = document.getElementById('objective').value.trim();
+      const initial_task = document.getElementById('initialTask').value.trim();
+      const max_steps = parseInt(document.getElementById('maxSteps').value, 10);
+      const api_key = document.getElementById('apiKey').value.trim();
+      const btn = document.getElementById('runBtn');
+      const statusBadge = document.getElementById('statusBadge');
+
+      if (!objective) {
+        alert("Please enter an objective first.");
+        return;
+      }
+
+      btn.disabled = true;
+      statusBadge.innerHTML = 'Status: <span style="color:#f59e0b;">Running Agents...</span>';
+      clearLogs();
+
+      try {
+        const response = await fetch('/api/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ objective, initial_task, max_steps, api_key })
+        });
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split('\n\n');
+          buffer = parts.pop();
+
+          for (const part of parts) {
+            if (!part.startsWith('data: ')) continue;
+            const data = JSON.parse(part.slice(6));
+
+            if (data.type === 'status') {
+              appendLog('msg-status', data.message);
+            } else if (data.type === 'task_start') {
+              appendLog('msg-step', 'Step ' + data.step + '/' + data.max_steps + ' — Executing: ' + data.current_task);
+              const qList = document.getElementById('taskQueue');
+              qList.innerHTML =
+                '<li class="queue-item active">Active: ' + data.current_task + '</li>' +
+                data.queue.map(function(t) {
+                  return '<li class="queue-item">' + t + '</li>';
+                }).join('');
+            } else if (data.type === 'log') {
+              appendLog('msg-log', data.message);
+            } else if (data.type === 'task_done') {
+              appendLog('msg-done', 'ChangePropagationAgent Review:\n' + data.changes);
+              if (data.files) renderFiles(data.files);
+            } else if (data.type === 'complete') {
+              appendLog('msg-done', data.message);
+              statusBadge.innerHTML = 'Status: <span style="color:#10b981;">Completed</span>';
+            } else if (data.type === 'error') {
+              appendLog('msg-error', data.message);
+              statusBadge.innerHTML = 'Status: <span style="color:#f43f5e;">Error</span>';
+            }
+          }
+        }
+      } catch (err) {
+        appendLog('msg-error', 'Connection error: ' + err.message);
+        statusBadge.innerHTML = 'Status: <span style="color:#f43f5e;">Error</span>';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

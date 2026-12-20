@@ -1,0 +1,5 @@
+Fibonacci Algorithms Summary:
+1. Iterative Approach: Computes Fibonacci numbers sequentially using a loop. Time Complexity: O(n), Space Complexity: O(1). Highly efficient and avoids recursion depth limits.
+2. Recursive Approach: Computes Fibonacci numbers using function self-calls based on F(n) = F(n-1) + F(n-2). Time Complexity: O(2^n), Space Complexity: O(n) due to call stack. Inefficient for large n due to redundant calculations.
+3. Memoized Dynamic Programming: Enhances the recursive approach by storing previously calculated results in a cache/dictionary. Time Complexity: O(n), Space Complexity: O(n).
+4. Matrix Exponentiation: Computes Fibonacci numbers using matrix powers. Time Complexity: O(log n), Space Complexity: O(log n). Optimal for extremely large n.

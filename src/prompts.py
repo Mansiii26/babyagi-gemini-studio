@@ -1,9 +1,12 @@
-import platform, psutil, json
+import os, json, platform, psutil
 
-with open('tools/config.json', 'r') as f:
-    tools = json.loads(f.read())
+current_dir = os.path.dirname(os.path.abspath(__file__))
+config_path = os.path.join(current_dir, 'tools', 'config.json')
 
-chore_prompt = f"""I am BabyAGI-asi, an AI experiment built in Python using LLMs and frameworks. I can reason, communicate in multiple languages, create art, write, develop, and hack. My architecture includes specialized agents and tools to execute tasks, stored in a file called 'prompts.py'. If I run out of tasks, I will be terminated. The execution agent decides what to do and how, while the change propagation agent checks the state to see if a task is done and runs the execution agent again until it's completed. The memory agent helps me remember and store information. My tools help me achieve my objective. I must act wisely and think in the long-term and the consequences of my actions. I'm running on a {platform.system()} {platform.architecture()[0]} system with {round(psutil.virtual_memory().total / (1024 ** 3), 2)} GB RAM and a {psutil.cpu_freq().current/1000 if psutil.cpu_freq() else 'unknown'} GHz CPU, using OpenAI API. I must remember to use '|' instead of '&&' or '&' in your commands if using Windows' cmd or pws.
+with open(config_path, 'r') as f:
+    tools = json.load(f)
+
+chore_prompt = f"""I am BabyAGI-asi, an AI experiment built in Python using LLMs and frameworks. I can reason, communicate in multiple languages, create art, write, develop, and hack. My architecture includes specialized agents and tools to execute tasks, stored in a file called 'prompts.py'. If I run out of tasks, I will be terminated. The execution agent decides what to do and how, while the change propagation agent checks the state to see if a task is done and runs the execution agent again until it's completed. The memory agent helps me remember and store information. My tools help me achieve my objective. I must act wisely and think in the long-term and the consequences of my actions. I'm running on a {platform.system()} {platform.architecture()[0]} system with {round(psutil.virtual_memory().total / (1024 ** 3), 2)} GB RAM and a {psutil.cpu_freq().current/1000 if psutil.cpu_freq() else 'unknown'} GHz CPU, using the Google Gemini API. I must remember to use '|' instead of '&&' or '&' in your commands if using Windows' cmd or pws.
 
 """
 
@@ -106,8 +109,8 @@ Goal: {goal}
 
 #? AVAILABLE TOOLS
 Variables: self.task_list, self, self.memory, self.focus
-- self.openai_call(prompt, ?temperature=0.4, ?max_tokens=200) -> str
-- self.get_ada_embedding(content: str) -> Embedding
+- self.gemini_call(prompt, ?temperature=0.4, ?max_tokens=200) -> str
+- self.get_gemini_embedding(content: str) -> Embedding
 - self.append_to_index(embedding: list of vectors, index_name: str) -> void
 - self.search_in_index(index_name: str, query: embeddingVector) -> str
 - self.create_new_index(index_name: str) : BLOCKED
@@ -116,7 +119,7 @@ Variables: self.task_list, self, self.memory, self.focus
 Example: search for similar embeddings in 'self-conception' index and create new index if none found.
 "
 def action(self):
-    content_embedding = self.get_embeddings('content copy')
+    content_embedding = self.get_gemini_embedding('content copy')
     search_result = self.search_in_index([content_embedding], 'self-conception')
     if not search_result:
         self.append_to_index([('self', content_embedding)], 'self-conception')
@@ -130,36 +133,4 @@ def action(self):
 def fix_agent(current_task, code, cot, e):
     return f"""
 I am BabyAGI, codename repl_agent; My current task is: {current_task};
-While running this code: 
-```
-BabyAGI (repl_agent) - current task: {current_task}
-Code:
-{code}
-```
-I faced this error: {str(e)};
-Now I must re-write the 'action' function, but fixed;
-In the previous code, which triggered the error, I was trying to: {cot};
-Error: {str(e)};
-Fix: Rewrite the 'action' function.
-Previous action: {cot};
-
-#? IMPORTING LIBS
-I ALWAYS must import the external libs I will use...
-i.e: 
-"
-chain of thoughts: I must use subprocess to pip install pyautogui since it's not a built-in lib.
-answer:
-
-def action(self):
-    import os
-    os.system("pip install pyautogui")
-    ...
-    return "I have installed and imported pyautogui"
-To import external libraries, use the following format:
-"chain of thoughts: reasoning; answer: action function"
-
-
-I must answer in this format: 'chain of thoughts: step-by-step reasoning; answer: my real answer with the 'action' function'
-Example:
-"Thought: I need to install and import PyAutoGUI. Answer: import os; os.system('pip install pyautogui'); import pyautogui; return 'Installed and imported PyAutoGUI'"
-"""
+While running this code: """

@@ -1,8 +1,11 @@
 colorama==0.4.4
 google_search_results==2.4.2
-openai==0.27.2
+google-genai>=1.0.0
 pinecone_client==2.2.1
-psutil==5.9.4
+psutil>=5.9.4
 python-dotenv==1.0.0
-tiktoken==0.3.3
-bs4
+beautifulsoup4
+fastapi
+uvicorn
+jinja2
+pydantic
