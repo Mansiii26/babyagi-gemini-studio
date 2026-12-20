@@ -13,7 +13,9 @@ GLOBAL_GL = os.getenv("GLOBAL_GL", "")
 GLOBAL_LOCATION = os.getenv("GLOBAL_LOCATION", "")
 
 OBJECTIVE = os.getenv("OBJECTIVE", "")
-TASKS_LIST = eval(os.getenv("TASKS_LIST", ""))
+import ast
+TASKS_LIST = ast.literal_eval(os.getenv("TASKS_LIST") or "[]")
+
 
 PINECONE_DB = False
 SERP_API = False
